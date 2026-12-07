@@ -11,7 +11,7 @@ This repository hosts a collection of reusable composite GitHub Actions used acr
 
 ## Repository Layout
 
-Each top-level directory is a self-contained composite GitHub Action defined by an `action.yml`.
+Each top-level directory is a self-contained composite GitHub Action defined by its own `action.yml`.
 
 | Action | Description |
 | --- | --- |
