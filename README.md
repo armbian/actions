@@ -7,7 +7,7 @@
 
 ## Purpose of This Repository
 
-This repository hosts a collection of reusable composite GitHub Actions used across the Armbian project — for building images, provisioning and managing Hetzner Cloud runners, preparing and cleaning self-hosted runners, driving Device-Under-Test (DUT) hardware tests, gating pull requests on cross-repository dependencies, and generating release metadata and download-router configuration.
+This repository hosts a collection of reusable **composite GitHub Actions** used across the Armbian project — for building images, provisioning and managing Hetzner Cloud runners, preparing and cleaning self-hosted runners, driving Device-Under-Test (DUT) hardware tests, gating pull requests on cross-repository dependencies, and generating release metadata and download-router configuration.
 
 ## Repository Layout
 
