@@ -89,8 +89,8 @@ without merge), cannot be read, or is not understood, or when the pull
 request has more than `max-lines` lines. When all lines are met, the action
 comments once for that set of lines.
 
-For `Notify-when:` the action comments once per line when it is met, with a
-link to the commit when a `git` condition found one. While some line is not
+For `Notify-when:` the action comments once per line when it is met, quoting
+the line, with a link to the commit when a `git` condition found one. While some line is not
 announced, the pull request carries the `notify-pending` label; scheduled
 runs look only at open pull requests and at those with the label, not at
 every merged one. A pull request closed without merge stops being watched,
@@ -162,7 +162,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: depends-on-${{ github.event.pull_request.number || 'all' }}
+  # A closed pull request checks them all, like the schedule: one such run at a time.
+  group: depends-on-${{ github.event.action != 'closed' && github.event.pull_request.number || 'all' }}
   cancel-in-progress: false
 
 jobs:

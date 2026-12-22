@@ -855,7 +855,8 @@ function evaluate_pull_request() {
 		check_condition "${one}"
 		echo "#${number} Notify-when: ${dep_state}: ${dep_reason}" >&2
 		case "${dep_state}" in
-			ok) new_comments+=("$(printf 'Notify-when met:\n- %s\n\n<!-- notify-when: %s -->' "$(linked_reason)" "${hash}")") ;;
+			# The line comes from the description: as code, it cannot mention anyone.
+			ok) new_comments+=("$(printf 'Notify-when met:\n- `%s`: %s\n\n<!-- notify-when: %s -->' "${one//\`/}" "$(linked_reason)" "${hash}")") ;;
 			*) pending=$((pending + 1)) ;;
 		esac
 	done
@@ -926,7 +927,7 @@ function is_known_comment() {
 # commit of an open pull request it names, post a comment of a fixed shape,
 # add or remove the notify label, and remove the allow label.
 function apply_decisions() {
-	declare item number sha state description label head statuses current one failed=""
+	declare item number sha state description label head statuses current one posted failed=""
 	while IFS= read -r item; do
 		number="$(jq -r '.number' <<< "${item}")"
 		sha="$(jq -r '.sha' <<< "${item}")"
@@ -957,8 +958,15 @@ function apply_decisions() {
 				echo "Not setting a status on #${number}: ${sha:0:12} is not the head of an open pull request (now ${head:-none})" >&2
 			fi
 		fi
+		posted=""
+		if [[ "$(jq '.comments | length' <<< "${item}")" != 0 ]]; then
+			# Another run may have commented since evaluate read the comments.
+			posted="$(gh api --paginate "repos/${repo}/issues/${number}/comments?per_page=100" --jq '.[].body')"
+		fi
 		while IFS= read -r -d '' one; do
-			if is_known_comment "${one}"; then
+			if [[ "${one##*$'\n'}" == "<!-- notify-when: "* ]] && grep -qF -- "${one##*$'\n'}" <<< "${posted}"; then
+				echo "Already commented on #${number}: ${one##*$'\n'}" >&2
+			elif is_known_comment "${one}"; then
 				gh api -X POST "repos/${repo}/issues/${number}/comments" -f body="${one}" > /dev/null
 			else
 				echo "Dropping an unexpected comment for #${number}" >&2
