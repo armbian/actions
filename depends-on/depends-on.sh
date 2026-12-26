@@ -927,7 +927,7 @@ function is_known_comment() {
 # commit of an open pull request it names, post a comment of a fixed shape,
 # add or remove the notify label, and remove the allow label.
 function apply_decisions() {
-	declare item number sha state description label head statuses current one posted failed=""
+	declare item number sha state description label head statuses current one marker posted failed=""
 	while IFS= read -r item; do
 		number="$(jq -r '.number' <<< "${item}")"
 		sha="$(jq -r '.sha' <<< "${item}")"
@@ -964,8 +964,9 @@ function apply_decisions() {
 			posted="$(gh api --paginate "repos/${repo}/issues/${number}/comments?per_page=100" --jq '.[].body')"
 		fi
 		while IFS= read -r -d '' one; do
-			if [[ "${one##*$'\n'}" == "<!-- notify-when: "* ]] && grep -qF -- "${one##*$'\n'}" <<< "${posted}"; then
-				echo "Already commented on #${number}: ${one##*$'\n'}" >&2
+			marker="${one##*$'\n'}"
+			if [[ "${marker}" == "<!-- notify-when: "* || "${marker}" == "<!-- depends-on: met "* ]] && grep -qF -- "${marker}" <<< "${posted}"; then
+				echo "Already commented on #${number}: ${marker}" >&2
 			elif is_known_comment "${one}"; then
 				gh api -X POST "repos/${repo}/issues/${number}/comments" -f body="${one}" > /dev/null
 			else
